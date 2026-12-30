@@ -1,0 +1,1532 @@
+{
+  "info": {
+    "name": "Automation Exercise API Tests",
+    "description": "Tests for the 14 documented APIs at https://automationexercise.com/api_list, plus a few extra checks. Run the whole collection in order with the Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Products and Brands",
+      "item": [
+        {
+          "name": "API 1 - GET all products list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (200) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"products is a non-empty array\", function () {",
+                  "    pm.expect(jsonData.products).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Every product has an id, name, price and brand\", function () {",
+                  "    jsonData.products.forEach(function (p) {",
+                  "        pm.expect(p).to.have.property(\"id\");",
+                  "        pm.expect(p).to.have.property(\"name\");",
+                  "        pm.expect(p).to.have.property(\"price\");",
+                  "        pm.expect(p).to.have.property(\"brand\");",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Product ids are unique\", function () {",
+                  "    const ids = jsonData.products.map(function (p) { return p.id; });",
+                  "    pm.expect(new Set(ids).size).to.eql(ids.length);",
+                  "});",
+                  "",
+                  "// Keep one real product name for the exact-name search request",
+                  "if (jsonData.products && jsonData.products.length > 0) {",
+                  "    pm.collectionVariables.set(\"sampleProductName\", jsonData.products[0].name);",
+                  "}",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productsList"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 2 - POST to products list (not allowed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (405) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(405);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"This request method is not supported.\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "url": {
+              "raw": "{{baseUrl}}/productsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productsList"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 3 - GET all brands list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (200) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"brands is a non-empty array\", function () {",
+                  "    pm.expect(jsonData.brands).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Every brand has an id and a brand name\", function () {",
+                  "    jsonData.brands.forEach(function (b) {",
+                  "        pm.expect(b).to.have.property(\"id\");",
+                  "        pm.expect(b).to.have.property(\"brand\");",
+                  "    });",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brandsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brandsList"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 4 - PUT to brands list (not allowed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (405) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(405);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"This request method is not supported.\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "url": {
+              "raw": "{{baseUrl}}/brandsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brandsList"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Search",
+      "item": [
+        {
+          "name": "API 5 - POST search product (top)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (200) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"products is a non-empty array\", function () {",
+                  "    pm.expect(jsonData.products).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Every result relates to the search term (name or category contains top)\", function () {",
+                  "    jsonData.products.forEach(function (p) {",
+                  "        const text = (p.name + \" \" + JSON.stringify(p.category)).toLowerCase();",
+                  "        pm.expect(text).to.include(\"top\");",
+                  "    });",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "search_product",
+                  "value": "top",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/searchProduct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "searchProduct"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Extra - POST search by an exact product name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (200) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"The searched product is in the results\", function () {",
+                  "    const wanted = pm.collectionVariables.get(\"sampleProductName\");",
+                  "    const names = jsonData.products.map(function (p) { return p.name; });",
+                  "    pm.expect(names).to.include(wanted);",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "search_product",
+                  "value": "{{sampleProductName}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/searchProduct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "searchProduct"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Extra - POST search with no matching product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (200) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"products is an empty array when nothing matches\", function () {",
+                  "    pm.expect(jsonData.products).to.be.an(\"array\").that.is.empty;",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "search_product",
+                  "value": "zzzzxx",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/searchProduct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "searchProduct"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 6 - POST search without search_product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (400) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"Bad request, search_product parameter is missing in POST request.\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "url": {
+              "raw": "{{baseUrl}}/searchProduct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "searchProduct"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. User account flow (run in this order)",
+      "item": [
+        {
+          "name": "API 11 - POST create user account",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new unique email for every run, so the request never collides with an old account",
+                  "pm.collectionVariables.set(\"userEmail\", \"api.test.\" + Date.now() + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (201) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"User created!\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "{{userName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Miss",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1999",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Api",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "Test Company",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "123 Test Street",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Suite 4",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Pakistan",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "54000",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Punjab",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Lahore",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "03001234567",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/createAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createAccount"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Extra - POST create account with an existing email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (400) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(400);",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "{{userName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Miss",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1999",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Api",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "Test Company",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "123 Test Street",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Suite 4",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Pakistan",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "54000",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Punjab",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Lahore",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "03001234567",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/createAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createAccount"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 7 - POST verify login with valid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (200) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"User exists!\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 8 - POST verify login without email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (400) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"Bad request, email or password parameter is missing in POST request.\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Extra - POST verify login without password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (400) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"Bad request, email or password parameter is missing in POST request.\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 9 - DELETE verify login (not allowed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (405) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(405);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"This request method is not supported.\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 10 - POST verify login with invalid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (404) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"User not found!\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "nobody.exists.12345@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "WrongPassword1",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Extra - POST verify login with a wrong password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (404) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"User not found!\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "WrongPassword1",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 14 - GET user detail by email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (200) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"The returned user is the account created earlier\", function () {",
+                  "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                  "    pm.expect(jsonData.user.email).to.eql(pm.collectionVariables.get(\"userEmail\"));",
+                  "    pm.expect(jsonData.user.name).to.eql(pm.collectionVariables.get(\"userName\"));",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail?email={{userEmail}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Extra - GET user detail for an email that does not exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (404) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(404);",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail?email=nobody.exists.12345@example.com",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "nobody.exists.12345@example.com"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 13 - PUT update user account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (200) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"User updated!\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "{{updatedName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Miss",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1999",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Api",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "Test Company",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "123 Test Street",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Suite 4",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Pakistan",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "54000",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Punjab",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Lahore",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "03001234567",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/updateAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "updateAccount"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Extra - GET user detail after the update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (200) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"The returned user shows the updated name\", function () {",
+                  "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                  "    pm.expect(jsonData.user.email).to.eql(pm.collectionVariables.get(\"userEmail\"));",
+                  "    pm.expect(jsonData.user.name).to.eql(pm.collectionVariables.get(\"updatedName\"));",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail?email={{userEmail}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 12 - DELETE user account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (200) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"Account deleted!\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/deleteAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deleteAccount"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Extra - POST verify login after the account is deleted",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    jsonData = pm.response.json();",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 3000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Documented response code (404) is returned\", function () {",
+                  "    // This API may report the code in the JSON body while the HTTP status stays 200",
+                  "    const actual = jsonData.responseCode !== undefined ? jsonData.responseCode : pm.response.code;",
+                  "    pm.expect(actual).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    pm.expect(jsonData.message).to.eql(\"User not found!\");",
+                  "});",
+                  "",
+                  "console.log(\"HTTP status:\", pm.response.code, \"| body responseCode:\", jsonData.responseCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://automationexercise.com/api"
+    },
+    {
+      "key": "userName",
+      "value": "API Test User"
+    },
+    {
+      "key": "updatedName",
+      "value": "API Test User Updated"
+    },
+    {
+      "key": "userPassword",
+      "value": "Test@12345"
+    },
+    {
+      "key": "userEmail",
+      "value": ""
+    },
+    {
+      "key": "sampleProductName",
+      "value": ""
+    }
+  ]
+}
